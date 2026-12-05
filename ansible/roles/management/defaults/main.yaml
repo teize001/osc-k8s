@@ -1,0 +1,8 @@
+---
+helm_version: "v4.3.1"
+
+helm_arch: "{{ {'aarch64': 'arm64', 'x86_64': 'amd64'}[ansible_facts['architecture']] }}"
+
+helm_archive: "helm-{{ helm_version }}-linux-{{ helm_arch }}.tar.gz"
+
+helm_download_url: "https://get.helm.sh/{{ helm_archive }}"

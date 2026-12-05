@@ -1,0 +1,3 @@
+---
+- name: Initialize control plane
+  ansible.builtin.import_tasks: init.yaml

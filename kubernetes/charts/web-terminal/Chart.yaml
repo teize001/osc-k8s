@@ -1,0 +1,6 @@
+apiVersion: v2
+name: web-terminal
+description: Read-only Kubernetes reviewer terminal
+type: application
+version: 0.2.0
+appVersion: "0.1.0"

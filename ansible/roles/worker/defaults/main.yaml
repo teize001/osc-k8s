@@ -1,0 +1,2 @@
+---
+kubernetes_join_token_ttl: "15m"

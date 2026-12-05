@@ -1,0 +1,64 @@
+---
+- name: Verify Kubernetes network
+  hosts: control_plane
+  become: true
+  gather_facts: false
+
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+
+  tasks:
+    - name: Check Kubernetes nodes
+      ansible.builtin.command: kubectl get nodes -o json
+      register: kubernetes_nodes
+      changed_when: false
+
+    - name: Verify all nodes are ready
+      vars:
+        nodes: "{{ (kubernetes_nodes.stdout | from_json)['items'] }}"
+      ansible.builtin.assert:
+        that:
+          - nodes | length == groups['k8s_cluster'] | length
+          - >-
+            item.status.conditions
+            | selectattr('type', 'equalto', 'Ready')
+            | selectattr('status', 'equalto', 'True')
+            | list | length == 1
+        success_msg: "{{ item.metadata.name }} is Ready"
+        fail_msg: "{{ item.metadata.name }} is not Ready"
+      loop: "{{ nodes }}"
+      loop_control:
+        label: "{{ item.metadata.name }}"
+
+    - name: Verify Calico daemonset
+      ansible.builtin.command: >-
+        kubectl rollout status daemonset/calico-node
+        -n kube-system --timeout=60s
+      changed_when: false
+
+    - name: Verify Calico controllers
+      ansible.builtin.command: >-
+        kubectl rollout status deployment/calico-kube-controllers
+        -n kube-system --timeout=60s
+      changed_when: false
+
+    - name: Verify CoreDNS deployment
+      ansible.builtin.command: >-
+        kubectl rollout status deployment/coredns
+        -n kube-system --timeout=60s
+      changed_when: false
+
+    - name: Check Calico IP pools
+      ansible.builtin.command: >-
+        kubectl get ippools.crd.projectcalico.org -o json
+      register: calico_ip_pools
+      changed_when: false
+
+    - name: Verify Calico Pod CIDR
+      ansible.builtin.assert:
+        that:
+          - >-
+            kubernetes_pod_subnet in
+            ((calico_ip_pools.stdout | from_json)['items']
+            | map(attribute='spec.cidr') | list)
+        success_msg: "Calico Pod CIDR is correctly configured"

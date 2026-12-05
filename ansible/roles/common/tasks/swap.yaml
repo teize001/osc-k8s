@@ -1,0 +1,17 @@
+---
+- name: Check active swap
+  ansible.builtin.command: swapon --show=NAME --noheadings
+  register: active_swap
+  changed_when: false
+  check_mode: false
+
+- name: Disable active swap
+  ansible.builtin.command: swapoff -a
+  when: active_swap.stdout | length > 0
+
+- name: Disable swap permanently
+  ansible.builtin.replace:
+    path: /etc/fstab
+    regexp: '^([ \t]*[^# \t\n]\S*[ \t]+\S+[ \t]+swap[ \t]+.*)$'
+    replace: '# \1'
+    backup: true

@@ -1,0 +1,39 @@
+---
+- name: Verify Kubernetes control plane
+  hosts: control_plane
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Check Kubernetes admin configuration
+      ansible.builtin.stat:
+        path: /etc/kubernetes/admin.conf
+      register: admin_config
+
+    - name: Verify admin configuration exists
+      ansible.builtin.assert:
+        that:
+          - admin_config.stat.exists
+        success_msg: "Kubernetes admin configuration exists"
+
+    - name: Check API server readiness
+      ansible.builtin.command:
+        cmd: kubectl --kubeconfig=/etc/kubernetes/admin.conf get --raw=/readyz
+      register: api_server_status
+      changed_when: false
+
+    - name: Verify API server is ready
+      ansible.builtin.assert:
+        that:
+          - api_server_status.stdout == 'ok'
+        success_msg: "Kubernetes API server is ready"
+
+    - name: Check registered nodes
+      ansible.builtin.command:
+        cmd: kubectl --kubeconfig=/etc/kubernetes/admin.conf get nodes
+      register: kubernetes_nodes
+      changed_when: false
+
+    - name: Display registered nodes
+      ansible.builtin.debug:
+        var: kubernetes_nodes.stdout_lines

@@ -1,0 +1,12 @@
+---
+- name: Install container runtime
+  ansible.builtin.import_tasks: install.yaml
+
+- name: Configure container runtime
+  ansible.builtin.import_tasks: configure.yaml
+
+- name: Manage container runtime service
+  ansible.builtin.import_tasks: service.yaml
+
+- name: Apply pending handlers
+  ansible.builtin.meta: flush_handlers

@@ -1,0 +1,6 @@
+---
+- name: Configure Kubernetes repository
+  ansible.builtin.import_tasks: repository.yaml
+
+- name: Install Kubernetes packages
+  ansible.builtin.import_tasks: install.yaml

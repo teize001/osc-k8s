@@ -1,0 +1,47 @@
+---
+- name: Verify Kubernetes role
+  hosts: k8s_cluster
+  become: false
+  gather_facts: false
+
+  tasks:
+    - name: Check Kubernetes component versions
+      ansible.builtin.command: "{{ item }}"
+      register: kubernetes_versions
+      changed_when: false
+      loop:
+        - kubeadm version -o short
+        - kubelet --version
+        - kubectl version --client
+        - crictl --version
+
+    - name: Display component versions
+      ansible.builtin.debug:
+        msg: "{{ item.stdout }}"
+      loop: "{{ kubernetes_versions.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Check held packages
+      ansible.builtin.command: apt-mark showhold
+      register: held_packages
+      changed_when: false
+
+    - name: Verify Kubernetes packages are held
+      ansible.builtin.assert:
+        that:
+          - item in held_packages.stdout_lines
+        success_msg: "{{ item }} is held"
+      loop:
+        - kubelet
+        - kubeadm
+        - kubectl
+
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Verify kubelet service is enabled
+      ansible.builtin.assert:
+        that:
+          - "'kubelet.service' in ansible_facts.services"
+          - ansible_facts.services['kubelet.service'].status == 'enabled'

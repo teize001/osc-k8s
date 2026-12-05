@@ -1,0 +1,9 @@
+---
+- name: Configure swap
+  ansible.builtin.import_tasks: swap.yaml
+
+- name: Configure kernel modules
+  ansible.builtin.import_tasks: kernel.yaml
+
+- name: Configure kernel parameters
+  ansible.builtin.import_tasks: sysctl.yaml

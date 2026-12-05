@@ -1,0 +1,69 @@
+site_name: OSC Kubernetes Portfolio
+site_description: Kubernetes Infrastructure and Automation
+
+docs_dir: docs
+site_dir: site
+
+nav:
+  - Resume: index.md
+  - Portfolio:
+    - Architecture:
+        - Physical Architecture: architecture/01-physical.md
+        - Logical Architecture: architecture/02-logical.md
+    - Installation:
+        - Environment Setup: installation/01-environment.md
+        - Ansible Setup: installation/02-ansible-setup.md
+        - Node Preparation: installation/03-node-preparation.md
+        - Container Runtime: installation/04-container-runtime.md
+        - Kubernetes Cluster: installation/05-kubernetes-cluster.md
+        - CNI Setup: installation/06-cni-setup.md
+        - Management Setup: installation/07-management-setup.md
+        - Resume Deployment: installation/08-resume-deployment.md
+        - Reviewer Terminal: installation/09-reviewer-terminal-deployment.md
+    - Validation:
+        - Validation Report: validation.md
+    - Troubleshooting:
+        - Ansible Sudo 호환 문제: troubleshooting/ansible-sudo-compatibility.md
+        - Calico 멱등성 문제: troubleshooting/calico-apply-idempotency.md
+        - Nginx Healthy 실패: troubleshooting/nginx-health-probe.md
+
+theme:
+  name: shadcn
+  hide_source_files: true
+  pygments_style:
+    light: colorful
+    dark: github-dark
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - pymdownx.highlight:
+      css_class: codehilite
+      guess_lang: false
+      use_pygments: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:mermaid2.fence_mermaid
+  - codehilite:
+      guess_lang: false
+
+plugins:
+  - search
+  - mermaid2:
+      arguments:
+        theme: neutral
+        securityLevel: strict
+  - glightbox:
+      touchNavigation: true
+      effect: zoom
+      zoomable: true
+      draggable: true
+      width: 100%
+      height: auto
+
+use_directory_urls: true

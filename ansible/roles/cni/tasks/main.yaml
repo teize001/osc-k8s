@@ -1,0 +1,3 @@
+---
+- name: Install Calico CNI
+  ansible.builtin.import_tasks: install.yaml

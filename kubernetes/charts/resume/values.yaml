@@ -1,0 +1,76 @@
+replicaCount: 2
+
+image:
+  repository: teize001/osc-resume
+  pullPolicy: IfNotPresent
+  tag: ""
+
+imagePullSecrets:
+  - name: dockerhub-secret
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: false
+  annotations: {}
+  name: service-resume
+
+rbac:
+  create: true
+  name: service-resume-reader
+
+service:
+  type: NodePort
+  port: 80
+  nodePort: 30080
+
+containerPort: 80
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 2
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  initialDelaySeconds: 2
+  periodSeconds: 5
+  timeoutSeconds: 2
+  failureThreshold: 3
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+
+topologySpread:
+  enabled: true
+  maxSkew: 1
+  topologyKey: kubernetes.io/hostname
+  whenUnsatisfiable: ScheduleAnyway
+
+auth:
+  enabled: true
+  existingSecret: resume-auth
+  mountPath: /etc/nginx/auth
+
+tests:
+  enabled: true
+  image: busybox:1.37.0

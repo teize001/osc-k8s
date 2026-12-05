@@ -1,0 +1,23 @@
+---
+- name: Install repository prerequisites
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - python3-debian
+    state: present
+
+- name: Add Kubernetes APT repository
+  ansible.builtin.deb822_repository:
+    name: kubernetes
+    types: deb
+    uris: "{{ kubernetes_repository_url }}"
+    suites: "/"
+    signed_by: "{{ kubernetes_repository_url }}Release.key"
+    state: present
+    enabled: true
+  register: kubernetes_repository
+
+- name: Update APT cache
+  ansible.builtin.apt:
+    update_cache: true
+  when: kubernetes_repository.changed

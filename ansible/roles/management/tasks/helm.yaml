@@ -1,0 +1,29 @@
+---
+- name: Create Helm cache directory
+  ansible.builtin.file:
+    path: "/var/cache/helm/{{ helm_version }}"
+    state: directory
+    mode: "0755"
+
+- name: Download Helm archive
+  ansible.builtin.get_url:
+    url: "{{ helm_download_url }}"
+    dest: "/var/cache/helm/{{ helm_version }}/{{ helm_archive }}"
+    checksum: "sha256:{{ helm_download_url }}.sha256sum"
+    mode: "0644"
+
+- name: Extract Helm archive
+  ansible.builtin.unarchive:
+    src: "/var/cache/helm/{{ helm_version }}/{{ helm_archive }}"
+    dest: "/var/cache/helm/{{ helm_version }}"
+    remote_src: true
+    creates: "/var/cache/helm/{{ helm_version }}/linux-{{ helm_arch }}/helm"
+
+- name: Install Helm binary
+  ansible.builtin.copy:
+    src: "/var/cache/helm/{{ helm_version }}/linux-{{ helm_arch }}/helm"
+    dest: /usr/local/bin/helm
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0755"

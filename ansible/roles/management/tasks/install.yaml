@@ -1,0 +1,18 @@
+---
+- name: Configure Kubernetes repository
+  ansible.builtin.import_role:
+    name: kubernetes
+    tasks_from: repository.yaml
+  become: true
+
+- name: Install kubectl
+  ansible.builtin.apt:
+    name: "kubectl={{ kubernetes_version }}-*"
+    state: present
+  become: true
+
+- name: Hold kubectl package version
+  ansible.builtin.dpkg_selections:
+    name: kubectl
+    selection: hold
+  become: true

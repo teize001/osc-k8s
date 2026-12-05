@@ -1,0 +1,67 @@
+---
+- name: Verify management node
+  hosts: management
+  become: false
+  gather_facts: false
+
+  tasks:
+    - name: Check kubectl version
+      ansible.builtin.command: kubectl version --client
+      changed_when: false
+
+    - name: Check kubeconfig file
+      ansible.builtin.stat:
+        path: "{{ lookup('env', 'HOME') }}/.kube/config"
+      register: kubeconfig
+
+    - name: Verify kubeconfig permissions
+      ansible.builtin.assert:
+        that:
+          - kubeconfig.stat.exists
+          - kubeconfig.stat.mode == '0600'
+        success_msg: "Kubeconfig permissions are correct"
+
+    - name: Check Kubernetes API server
+      ansible.builtin.command: kubectl get --raw=/readyz
+      register: api_server_status
+      changed_when: false
+
+    - name: Verify API server connectivity
+      ansible.builtin.assert:
+        that:
+          - api_server_status.stdout == 'ok'
+        success_msg: "Kubernetes API server is accessible"
+
+    - name: Check registered nodes
+      ansible.builtin.command: kubectl get nodes
+      register: kubernetes_nodes
+      changed_when: false
+
+    - name: Display registered nodes
+      ansible.builtin.debug:
+        var: kubernetes_nodes.stdout_lines
+
+    - name: Verify Docker engine
+      ansible.builtin.command: docker info
+      changed_when: false
+
+    - name: Verify Docker Buildx
+      ansible.builtin.command: docker buildx version
+      changed_when: false
+
+    - name: Verify Docker Compose
+      ansible.builtin.command: docker compose version
+      changed_when: false
+
+    - name: Verify Helm installation
+      ansible.builtin.command: helm version --short
+      register: helm_version_result
+      changed_when: false
+
+    - name: Display Helm version
+      ansible.builtin.debug:
+        var: helm_version_result.stdout
+
+    - name: Verify Helm cluster connectivity
+      ansible.builtin.command: helm list --all-namespaces
+      changed_when: false

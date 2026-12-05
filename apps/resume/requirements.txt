@@ -1,0 +1,6 @@
+mkdocs
+mkdocs-shadcn
+mkdocs-glightbox
+mkdocs-mermaid2-plugin
+pymdown-extensions
+Pygments

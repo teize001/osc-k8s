@@ -1,0 +1,5 @@
+ansible_user: ubuntu
+ansible_become_method: sudo
+
+kubernetes_version: "1.37.3"
+kubernetes_minor_version: "1.37"

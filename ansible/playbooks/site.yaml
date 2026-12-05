@@ -1,0 +1,42 @@
+---
+- name: Prepare Kubernetes nodes
+  hosts: k8s_cluster
+  become: true
+  gather_facts: true
+
+  roles:
+    - common
+    - containerd
+    - kubernetes
+
+- name: Initialize Kubernetes control plane
+  hosts: control_plane
+  become: true
+  gather_facts: false
+
+  roles:
+    - control_plane
+
+- name: Join Kubernetes worker nodes
+  hosts: workers
+  become: true
+  gather_facts: false
+
+  roles:
+    - worker
+
+- name: Configure Kubernetes network
+  hosts: control_plane
+  become: true
+  gather_facts: false
+
+  roles:
+    - cni
+
+- name: Configure management node
+  hosts: management
+  become: false
+  gather_facts: true
+
+  roles:
+    - management

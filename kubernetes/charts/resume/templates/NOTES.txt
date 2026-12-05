@@ -1,0 +1,24 @@
+
+Resume portfolio has been deployed.
+
+Release:   {{ .Release.Name }}
+Namespace: {{ .Release.Namespace }}
+Image:     {{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}
+Replicas:  {{ .Values.replicaCount }}
+
+Check deployment status:
+
+  kubectl get pods -n {{ .Release.Namespace }} -o wide
+  kubectl get svc -n {{ .Release.Namespace }}
+
+{{- if eq .Values.service.type "NodePort" }}
+
+Access the resume service:
+
+  http://<NODE_IP>:{{ .Values.service.nodePort }}
+
+{{- end }}
+
+Run Helm connection test:
+
+  helm test {{ .Release.Name }} -n {{ .Release.Namespace }} --logs

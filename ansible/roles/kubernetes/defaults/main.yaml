@@ -1,0 +1,7 @@
+---
+kubernetes_repository_url: "https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_minor_version }}/deb/"
+
+kubernetes_packages:
+  - kubelet
+  - kubeadm
+  - kubectl

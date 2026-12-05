@@ -1,0 +1,14 @@
+---
+- name: Install management tools
+  ansible.builtin.import_tasks: install.yaml
+
+- name: Configure Kubernetes access
+  ansible.builtin.import_tasks: kubeconfig.yaml
+
+- name: Install Docker
+  ansible.builtin.import_tasks: docker.yaml
+  become: true
+
+- name: Install Helm
+  ansible.builtin.import_tasks: helm.yaml
+  become: true

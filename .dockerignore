@@ -1,0 +1,14 @@
+**
+
+!docs/
+!docs/**
+
+!apps/
+!apps/resume/
+!apps/resume/**
+
+!mkdocs.yml
+
+!private/
+!private/resume.pdf
+!private/resume.md

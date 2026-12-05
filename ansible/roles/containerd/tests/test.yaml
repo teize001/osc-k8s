@@ -1,0 +1,74 @@
+---
+- name: Verify containerd role
+  hosts: k8s_cluster
+  become: false
+  gather_facts: false
+
+  tasks:
+    - name: Check containerd version
+      ansible.builtin.command: containerd --version
+      register: containerd_version
+      changed_when: false
+
+    - name: Display containerd version
+      ansible.builtin.debug:
+        msg: "{{ containerd_version.stdout }}"
+
+    - name: Check containerd configuration file
+      ansible.builtin.stat:
+        path: /etc/containerd/config.toml
+      register: containerd_config
+
+    - name: Verify configuration file exists
+      ansible.builtin.assert:
+        that:
+          - containerd_config.stat.exists
+          - containerd_config.stat.isreg
+        success_msg: "Containerd configuration file exists"
+        fail_msg: "Containerd configuration file is missing or invalid"
+
+    - name: Read containerd configuration
+      ansible.builtin.command: containerd config dump
+      register: containerd_config_dump
+      changed_when: false
+
+    - name: Verify systemd cgroup configuration
+      ansible.builtin.assert:
+        that:
+          - "'SystemdCgroup = true' in (containerd_config_dump.stdout_lines | map('trim') | list)"
+        success_msg: "SystemdCgroup is enabled"
+        fail_msg: "SystemdCgroup is not enabled"
+
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Verify containerd service is running
+      ansible.builtin.assert:
+        that:
+          - "'containerd.service' in ansible_facts.services"
+          - ansible_facts.services['containerd.service'].state == 'running'
+        success_msg: "Containerd service is running"
+        fail_msg: "Containerd service is missing or not running"
+
+    - name: Verify containerd service
+      ansible.builtin.assert:
+        that:
+          - "'containerd.service' in ansible_facts.services"
+          - ansible_facts.services['containerd.service'].state == 'running'
+          - ansible_facts.services['containerd.service'].status == 'enabled'
+        success_msg: "Containerd service is running and enabled"
+
+    - name: Check containerd plugins
+      ansible.builtin.command: ctr plugins ls
+      become: true
+      register: containerd_plugins
+      changed_when: false
+
+    - name: Verify CRI plugin
+      vars:
+        loaded_plugins: "{{ containerd_plugins.stdout_lines | map('split') | map('join', ' ') | list }}"
+      ansible.builtin.assert:
+        that:
+          - loaded_plugins | select('match', '^io[.]containerd[.]grpc[.]v1 cri .* ok$') | list | length > 0
+        success_msg: "CRI plugin is initialized"
+        fail_msg: "CRI plugin is missing or unhealthy"

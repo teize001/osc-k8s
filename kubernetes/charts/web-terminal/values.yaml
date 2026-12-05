@@ -1,0 +1,47 @@
+replicaCount: 1
+
+image:
+  repository: teize001/osc-web-terminal
+  tag: ""
+  pullPolicy: IfNotPresent
+
+nginx:
+  image:
+    repository: nginx/nginx-unprivileged
+    tag: stable-alpine
+    pullPolicy: IfNotPresent
+
+  auth:
+    secretName: resume-auth
+
+  resources:
+    requests:
+      cpu: 20m
+      memory: 16Mi
+    limits:
+      cpu: 200m
+      memory: 64Mi
+
+serviceAccount:
+  name: service-resume
+
+service:
+  type: ClusterIP
+  port: 7681
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+networkPolicy:
+  apiServiceCIDR: "10.96.0.1/32"
+  apiEndpointCIDR: "192.168.64.6/32"
+
+  cloudflared:
+    namespace: cloudflare
+    podLabels:
+      app: cloudflared

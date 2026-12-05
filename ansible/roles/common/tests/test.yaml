@@ -1,0 +1,46 @@
+---
+- name: Verify common role
+  hosts: k8s_cluster
+  become: false
+  gather_facts: false
+
+  tasks:
+    - name: Check active swap
+      ansible.builtin.command: swapon --show=NAME --noheadings
+      register: active_swap
+      changed_when: false
+
+    - name: Verify swap is disabled
+      ansible.builtin.assert:
+        that:
+          - active_swap.stdout | length == 0
+        success_msg: "Swap is disabled"
+        fail_msg: "Swap is still active"
+
+    - name: Check loaded kernel modules
+      ansible.builtin.command: lsmod
+      register: kernel_modules
+      changed_when: false
+
+    - name: Verify required kernel modules
+      ansible.builtin.assert:
+        that:
+          - "'overlay' in kernel_modules.stdout_lines | map('split') | map('first') | list"
+          - "'br_netfilter' in kernel_modules.stdout_lines | map('split') | map('first') | list"
+        success_msg: "Required kernel modules are loaded"
+
+    - name: Check kernel parameters
+      ansible.builtin.command: "sysctl -n {{ item }}"
+      register: sysctl_result
+      changed_when: false
+      loop:
+        - net.ipv4.ip_forward
+        - net.bridge.bridge-nf-call-iptables
+        - net.bridge.bridge-nf-call-ip6tables
+
+    - name: Verify kernel parameters
+      ansible.builtin.assert:
+        that:
+          - item.stdout == '1'
+        success_msg: "{{ item.item }} is correctly configured"
+      loop: "{{ sysctl_result.results }}"
