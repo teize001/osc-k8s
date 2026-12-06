@@ -129,13 +129,12 @@ docker push teize001/osc-resume:0.1.2
 ### 5.1. Namespace 생성
 
 ```bash
-kubectl create namespace resume --dry-run=client -o yaml | \
-kubectl apply -f -
+kubectl create namespace resume
 ```
 
-Secret은 이를 사용하는 Pod와 동일한 Namespace에 생성합니다.
-
 ### 5.2. Nginx 인증 Secret
+
+Secret은 이를 사용하는 Pod와 동일한 Namespace에 생성합니다.
 
 ```bash
 kubectl create secret generic resume-auth \
@@ -248,7 +247,7 @@ kubectl get endpointslices -n resume
 내부 네트워크에서 NodePort를 확인합니다.
 
 ```bash
-curl -i http://192.168.64.6:30080/healthz
+curl -i http://192.168.122.41:30080/healthz
 ```
 
 > 기존 Helm 연결 테스트가 인증이 필요한 `/` 경로를 호출한다면 `401`로 실패할 수 있습니다. 테스트 경로를 `/healthz`로 수정한 뒤 `helm test resume -n resume --logs`를 실행합니다. 이는 서비스 연결 검증이며 실제 인증 성공은 별도로 확인합니다.

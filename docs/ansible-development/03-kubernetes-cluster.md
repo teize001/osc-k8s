@@ -1,8 +1,8 @@
-# 05. Kubernetes Cluster
+# 03. Kubernetes Cluster
 
 ## 1. 개요
 
-Kubernetes 패키지를 설치하고 `kubeadm`을 이용해 단일 Control Plane과 두 Worker로 구성된 클러스터를 초기화합니다. 이 단계에서는 노드 등록 및 API Server 동작까지 검증하며, Pod 네트워크 구성은 [CNI Setup](06-cni-setup.md)에서 수행합니다.
+Kubernetes 패키지를 설치하고 `kubeadm`을 이용해 단일 Control Plane과 두 Worker로 구성된 클러스터를 초기화합니다. 이 단계에서는 노드 등록 및 API Server 동작까지 검증하며, Pod 네트워크 구성은 [CNI Setup](04-cni-setup.md)에서 수행합니다.
 
 모든 Ansible 명령은 Management 노드의 프로젝트 `ansible/` 디렉터리에서 실행합니다.
 
@@ -73,11 +73,9 @@ kubernetes_cri_socket: "unix:///run/containerd/containerd.sock"
 
 | 네트워크 | CIDR | 용도 |
 | --- | --- | --- |
-| Node Network | `192.168.64.0/24` | UTM 가상 머신 간 통신 |
+| Node Network | `192.168.122.0/24` | libvirt NAT 기반 VM 간 통신 |
 | Pod Network | `10.244.0.0/16` | Pod IP 할당 |
 | Service Network | `10.96.0.0/12` | Service의 가상 IP |
-
-세 네트워크 대역이 겹치지 않도록 구성합니다. Calico의 일반적인 기본 대역인 `192.168.0.0/16`은 UTM 네트워크와 겹치므로 사용하지 않습니다
 
 ## 3. Kubernetes 패키지 설치
 

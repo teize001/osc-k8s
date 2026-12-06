@@ -39,7 +39,7 @@ resources:
 
 networkPolicy:
   apiServiceCIDR: "10.96.0.1/32"
-  apiEndpointCIDR: "192.168.64.6/32"
+  apiEndpointCIDR: "192.168.122.41/32"
 
   cloudflared:
     namespace: cloudflare

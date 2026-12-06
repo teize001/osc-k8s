@@ -161,7 +161,7 @@ kubectl get events -n resume --sort-by=.lastTimestamp
 Management 노드에서 NodePort를 통해 Health Check 및 이력서 페이지의 인증 동작을 확인합니다.
 
 ```bash
-NODE_IP=192.168.64.6
+NODE_IP=192.168.122.41
 
 curl -i "http://${NODE_IP}:30080/healthz"
 curl -I "http://${NODE_IP}:30080/"

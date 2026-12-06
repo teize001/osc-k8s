@@ -13,13 +13,15 @@ nav:
     - Installation:
         - Environment Setup: installation/01-environment.md
         - Ansible Setup: installation/02-ansible-setup.md
-        - Node Preparation: installation/03-node-preparation.md
-        - Container Runtime: installation/04-container-runtime.md
-        - Kubernetes Cluster: installation/05-kubernetes-cluster.md
-        - CNI Setup: installation/06-cni-setup.md
-        - Management Setup: installation/07-management-setup.md
-        - Resume Deployment: installation/08-resume-deployment.md
-        - Reviewer Terminal: installation/09-reviewer-terminal-deployment.md
+        - Cluster Provisioning: installation/03-cluster-provisioning.md
+        - Resume Deployment: installation/04-resume-deployment.md
+        - Reviewer Terminal: installation/05-reviewer-terminal-deployment.md
+    - Ansible Development:
+        - Node Preparation: ansible-development/01-node-preparation.md
+        - Container Runtime: ansible-development/02-container-runtime.md
+        - Kubernetes Cluster: ansible-development/03-kubernetes-cluster.md
+        - CNI Setup: ansible-development/04-cni-setup.md
+        - Management Setup: ansible-development/05-management-setup.md
     - Validation:
         - Validation Report: validation.md
     - Troubleshooting:

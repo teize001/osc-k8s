@@ -1,4 +1,4 @@
-# 06. CNI Setup
+# 04. CNI Setup
 
 ## 1. 개요
 
@@ -26,7 +26,7 @@ flowchart TD
 | 설치 방식 | Manifest |
 | Calico 설정 버전 | `v3.33.1` |
 | Kubernetes 설정 버전 | `v1.37.3` |
-| Node Network | `192.168.64.0/24` |
+| Node Network | `192.168.122.0/24` |
 | Pod Network | `10.244.0.0/16` |
 | Service Network | `10.96.0.0/12` |
 

@@ -2,9 +2,9 @@
 
 ## 1. Overview
 
-Kubernetes 클러스터를 구성하기 위한 물리 장비는 Mac mini M4 (24G)입니다.
+Kubernetes 클러스터를 구성하기 위한 물리 장비는 Mac mini M1 (16G)이며, Linux를 설치한 상태입니다. (Fedora Asahi Remix 45)
 
-UTM과 Ubuntu 가상 머신을 이용하여 Management VM 1대, Control Plane VM 1대, Worker VM 2대를 구성합니다.
+QEMU/KVM으로 Ubuntu 기반의 Management VM 1대, Control Plane VM 1대, Worker VM 2대를 구성합니다.
 Management 노드는 Kubernetes 클러스터에 가입하지 않으며, 인프라 구축 및 클러스터 관리 환경을 실행 환경과 분리합니다.
 
 ## 2. Physical Topology
@@ -22,23 +22,12 @@ Management 노드는 Kubernetes 클러스터에 가입하지 않으며, 인프�
 
 | 항목 | 구성 |
 | --- | --- |
-| Physical Host | Mac mini M4 |
-| Host OS | macOS |
-| Virtualization | UTM on Apple Silicon |
+| Physical Host | Mac mini M1 (16G) |
+| Host OS | Fedora Linux |
+| Virtualization | QEMU/KVM |
 | Guest OS | Ubuntu Server 26.04.1 LTS |
 | Guest Architecture | ARM64 (aarch64) |
-| Network Mode | UTM Shared Network (NAT) |
 | SSH Authentication | 공개키 인증 (ED25519) |
-
-## 4. Physical Network
-
-| 항목 | 주소 | 용도 |
-| --- | --- | --- |
-| Node Network | `192.168.64.0/24` | UTM VM 간 통신 |
-| Management | `192.168.64.8` | SSH 및 관리 작업 |
-| Control Plane | `192.168.64.6` | SSH 및 Kubernetes API 접근 |
-| Worker 1 | `192.168.64.2` | SSH 및 Workload 네트워크 |
-| Worker 2 | `192.168.64.7` | SSH 및 Workload 네트워크 |
 
 ## Related Documents
 

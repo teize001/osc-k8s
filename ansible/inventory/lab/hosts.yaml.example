@@ -1,0 +1,20 @@
+all:
+  children:
+    k8s_cluster:
+      children:
+        control_plane:
+          hosts:
+            controlplane:
+              ansible_host: <controlplane_ip>
+
+        workers:
+          hosts:
+            worker1:
+              ansible_host: <worker1_ip>
+            worker2:
+              ansible_host: <worker2_ip>
+
+    management:
+      hosts:
+        mgt:
+          ansible_connection: local

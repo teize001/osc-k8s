@@ -100,7 +100,7 @@ docker run --rm -d \
 Mac에서 SSH Port Forwarding을 실행합니다.
 
 ```bash
-ssh -N -L 17681:127.0.0.1:7681 ubuntu@192.168.64.8
+ssh -N -L 17681:127.0.0.1:7681 ubuntu@192.168.122.8
 ```
 
 Mac 브라우저에서 `http://localhost:17681`에 접속합니다. `whoami`, `kubectl version --client`를 실행합니다. 로컬 Docker 컨테이너에는 Kubernetes ServiceAccount Token이 없으므로 클러스터 조회는 이 단계의 검증 대상이 아닙니다.
@@ -160,7 +160,7 @@ resources:
 
 networkPolicy:
   apiServiceCIDR: "10.96.0.1/32"
-  apiEndpointCIDR: "192.168.64.6/32"
+  apiEndpointCIDR: "192.168.122.41/32"
   cloudflared:
     namespace: cloudflare
     podLabels:
@@ -255,7 +255,7 @@ kubectl get endpointslices -n default \
 kubectl get pods -n cloudflare --show-labels
 ```
 
-작업 과정에서 확인한 API Service는 `10.96.0.1:443`, Endpoint는 `192.168.64.6:6443`입니다. cloudflared Label은 실제 결과와 `values.yaml`을 일치시킵니다.
+작업 과정에서 확인한 API Service는 `10.96.0.1:443`, Endpoint는 `192.168.122.41:6443`입니다. cloudflared Label은 실제 결과와 `values.yaml`을 일치시킵니다.
 
 `templates/networkpolicy.yaml`:
 
@@ -302,7 +302,59 @@ spec:
 
 Egress는 Kubernetes API Service 및 실제 API Server Endpoint에 대한 통신을 허용하며, 그 외 인터넷 및 DNS 통신에 대한 허용 규칙은 구성하지 않습니다.
 
-## 6. 실제 ServiceAccount 권한 및 보안 검증
+## 6. Helm 배포 및 검증
+
+### 6.1. Chart 검증
+
+```bash
+kubectl get serviceaccount service-resume -n resume
+kubectl get secret resume-auth -n resume
+
+helm lint kubernetes/charts/web-terminal
+
+helm template web-terminal kubernetes/charts/web-terminal \
+  --namespace resume | kubectl apply --dry-run=server -f -
+```
+
+Chart에는 ConfigMap, Deployment, ClusterIP Service 및 NetworkPolicy가 구성되어 있어야 합니다. Nginx Sidecar의 `/healthz` 경로, `resume-auth` Secret Volume, `service-resume` ServiceAccount 및 Projected ServiceAccount Token Volume을 확인합니다.
+
+NetworkPolicy의 Kubernetes API Service CIDR, API Endpoint CIDR 및 cloudflared Pod Label이 실제 클러스터 환경과 일치하는지 확인합니다. 기존 Resume Release에서 생성한 ServiceAccount와 Secret을 재사용하므로 Resume 배포가 먼저 완료되어 있어야 합니다.
+
+### 6.2. 최초 설치 또는 업데이트
+
+```bash
+helm upgrade --install web-terminal kubernetes/charts/web-terminal \
+  --namespace resume \
+  --wait \
+  --timeout 5m
+```
+
+### 6.3. 기존 Release 업데이트
+
+```bash
+helm upgrade web-terminal kubernetes/charts/web-terminal \
+  -n resume \
+  --wait \
+  --timeout 5m
+```
+
+`upgrade --install`은 Release가 존재하지 않으면 설치하고 존재하면 업데이트합니다. `upgrade`는 기존 Release 업데이트에 사용합니다.
+
+### 6.4. 배포 상태 확인
+
+```bash
+helm list -n resume
+kubectl get all -n resume
+kubectl get pods -n resume -o wide
+kubectl rollout status deployment/web-terminal -n resume
+kubectl get endpointslices -n resume
+kubectl get networkpolicy web-terminal -n resume
+```
+
+Web Terminal Pod의 ttyd 및 Nginx Sidecar가 모두 Ready 상태(`2/2`)인지 확인합니다. ClusterIP Service의 EndpointSlice에 정상적인 Pod Endpoint가 등록되어 있고 NetworkPolicy가 생성되었는지 확인합니다.
+
+
+## 7. 실제 ServiceAccount 권한 및 보안 검증
 
 Web Terminal의 Bash에서 직접 실행합니다. 관리자 kubeconfig로 impersonation하는 방식이 아니라 실제 Pod 내부의 인증 주체를 검증합니다.
 
@@ -329,11 +381,11 @@ kubectl auth can-i create pods --subresource=portforward -n resume
 | Secret 조회 | `no` |
 | Exec / Port Forward | `no` |
 
-## 7. Cloudflare Tunnel 외부 연결
+## 8. Cloudflare Tunnel 외부 연결
 
-### 7.1. Published application Route 등록
+### 8.1. Published application Route 등록
 
-Cloudflare Dashboard의 `Networking → Tunnels → osc-k8s → Routes`에서 `Add route`를 선택합니다. Tunnel 및 Connector의 최초 설치 절차는 [Resume 배포 문서](08-resume-deployment.md/#71-tunnel)를 참조합니다.
+Cloudflare Dashboard의 `Networking → Tunnels → osc-k8s → Routes`에서 `Add route`를 선택합니다. Tunnel 및 Connector의 최초 설치 절차는 [Resume 배포 문서](04-resume-deployment.md#71-tunnel)를 참조합니다.
 
 Web Terminal의 Nginx Basic Authentication, 브라우저 입력 및 읽기 전용 권한을 검증한 후 기존 `osc-k8s` Tunnel에 추가 Route를 등록합니다. 별도 Tunnel이나 Connector를 만들 필요는 없습니다.
 
@@ -346,7 +398,7 @@ Web Terminal의 Nginx Basic Authentication, 브라우저 입력 및 읽기 전�
 | Service URL | `http://web-terminal.resume.svc.cluster.local:7681` |
 | Protect with Access | OFF (Nginx Basic Authentication 사용) |
 
-### 7.2. Cache Bypass 및 외부 공개 범위
+### 8.2. Cache Bypass 및 외부 공개 범위
 
 Cloudflare 도메인 관리 화면의 `Caching → Cache Rules`에서 Custom filter expression을 사용하여 두 호스트에 Bypass cache를 적용합니다.
 
@@ -355,7 +407,7 @@ Cloudflare 도메인 관리 화면의 `Caching → Cache Rules`에서 Custom fil
 (http.host eq "terminal.near2.app")
 ```
 
-## 8. 인증정보 관리
+## 9. 인증정보 관리
 
 | 항목 | 값 |
 | --- | --- |

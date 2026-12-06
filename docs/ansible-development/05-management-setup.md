@@ -1,4 +1,4 @@
-# 07. Management Setup
+# 05. Management Setup
 
 ## 1. 개요
 
@@ -8,7 +8,7 @@ Management 노드에서 Ansible을 통한 인프라 자동화, kubectl과 Helm�
 
 ```mermaid
 flowchart TD
-    MAC[Mac mini M4] -->|SSH| MGT[Management]
+    MAC[Mac mini M1] -->|SSH| MGT[Management]
     MGT -->|Ansible / SSH| CP[Control Plane]
     MGT -->|Ansible / SSH| W1[Worker1]
     MGT -->|Ansible / SSH| W2[Worker2]

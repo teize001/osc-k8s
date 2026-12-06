@@ -1,4 +1,4 @@
-# 03. Node Preparation
+# 01. Node Preparation
 
 ## 1. 개요
 

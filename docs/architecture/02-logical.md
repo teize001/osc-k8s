@@ -28,11 +28,12 @@ Kubernetes 클러스터의 논리적 구성과 애플리케이션 배포 구조�
 
 | 네트워크 | CIDR | 용도 |
 | --- | --- | --- |
-| Node Network | `192.168.64.0/24` | UTM VM 간 통신 |
+| Node Network | `192.168.122.0/24` | libvirt NAT 기반 VM 간 통신 |
 | Pod Network | `10.244.0.0/16` | Pod IP 할당 및 Calico 네트워크 |
 | Service Network | `10.96.0.0/12` | Kubernetes Service 가상 IP |
 
-> UTM Node Network와 Pod Network 간의 IP 대역 충돌을 방지하기 위해 Pod CIDR을 10.244.0.0/16으로 구성하였습니다.
+> Node Network, Pod Network 및 Service Network 간의 IP 대역이
+> 중복되지 않도록 구성하였습니다.
 
 ## 5. Application Architecture
 
@@ -109,7 +110,7 @@ Ingress는 cloudflared Pod에서의 접근만 허용하며, Egress는 Kubernetes
 | --- | --- | ---: |
 | Ingress | cloudflared Pod → Nginx | TCP 8080 |
 | Egress | Kubernetes API Service (`10.96.0.1/32`) | TCP 443 |
-| Egress | Kubernetes API Endpoint (`192.168.64.6/32`) | TCP 6443 |
+| Egress | Kubernetes API Endpoint (`192.168.122.41/32`) | TCP 6443 |
 
 Reviewer Terminal은 일반 사용자 권한으로 실행하며, Kubernetes SecurityContext를 통해 컨테이너의 실행 권한을 제한합니다.
 
@@ -135,7 +136,7 @@ osc-k8s/
 
 - [Physical Architecture](01-physical.md)
 - [Installation](../installation/01-environment.md)
-- [Resume Deployment](../installation/08-resume-deployment.md)
-- [Reviewer Terminal Deployment](../installation/09-reviewer-terminal-deployment.md)
+- [Resume Deployment](../installation/04-resume-deployment.md)
+- [Reviewer Terminal Deployment](../installation/05-reviewer-terminal-deployment.md)
 - [Troubleshooting](../troubleshooting/ansible-sudo-compatibility.md)
 - [Validation](../validation.md)

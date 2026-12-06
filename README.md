@@ -8,9 +8,12 @@ Ansible 기반의 Kubernetes 클러스터 구축 자동화 및 애플리케이�
 
 | 항목 | 구성 |
 | --- | --- |
-| Host | Mac mini M4 |
-| Virtualization | UTM |
-| Operating System | Ubuntu Server 26.04.1 LTS (ARM64) |
+| Host | Mac mini M1 (16 GB) |
+| Host OS | Fedora Asahi Remix 45 |
+| Virtualization | QEMU/KVM |
+| VM Management | libvirt, Cockpit Machines |
+| VM Network | libvirt NAT |
+| Guest OS | Ubuntu Server 26.04.1 LTS (ARM64) |
 | Control Plane | 1 Node |
 | Worker | 2 Nodes |
 | Management | 1 Node |
@@ -88,6 +91,7 @@ kubectl get pods -A
 | [Physical Architecture](docs/architecture/01-physical.md) | 물리 인프라 및 네트워크 구성 |
 | [Logical Architecture](docs/architecture/02-logical.md) | Kubernetes 및 서비스 아키텍처 |
 | [Installation](docs/installation/) | 인프라 구축 및 애플리케이션 배포 절차 |
+| [Ansible Development](docs/ansible-development/) | Ansible Role의 설계, 구현 및 검증 |
 | [Validation](docs/validation.md) | 구축 환경 및 요구사항 검증 결과 |
 | [Troubleshooting](docs/troubleshooting/) | 장애 원인 분석 및 해결 과정 |
 

@@ -139,14 +139,14 @@ all:
         control_plane:
           hosts:
             controlplane:
-              ansible_host: 192.168.64.6
+              ansible_host: <controlplane_ip>
 
         workers:
           hosts:
             worker1:
-              ansible_host: 192.168.64.2
+              ansible_host: <worker1_ip>
             worker2:
-              ansible_host: 192.168.64.7
+              ansible_host: <worker2_ip>
 
     management:
       hosts:
