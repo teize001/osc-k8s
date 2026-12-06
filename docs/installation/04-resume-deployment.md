@@ -79,7 +79,7 @@ docker run --rm -it \
 docker build \
   --platform linux/arm64 \
   -f apps/resume/Dockerfile \
-  -t teize001/osc-resume:0.1.2 \
+  -t teize001/osc-resume:0.1.3 \
   .
 ```
 
@@ -92,7 +92,7 @@ docker run --rm -d \
   --name resume \
   -p 8080:80 \
   -v "$PWD/private/.htpasswd:/etc/nginx/auth/.htpasswd:ro" \
-  teize001/osc-resume:0.1.2
+  teize001/osc-resume:0.1.3
 ```
 
 로컬의 `.htpasswd`를 Nginx 인증 파일 경로에 읽기 전용으로 마운트합니다.
@@ -119,7 +119,7 @@ Docker Hub에서 `teize001/osc-resume` Repository가 Private인지 확인합니�
 
 ```bash
 docker login -u teize001
-docker push teize001/osc-resume:0.1.2
+docker push teize001/osc-resume:0.1.3
 ```
 
 이미지 내용이 변경되면 기존 태그를 재사용하기보다는 새 버전을 부여합니다. Kubernetes에서 `IfNotPresent`를 사용하는 경우 동일 태그의 이전 이미지가 노드에 캐시되어 있을 수 있습니다.
